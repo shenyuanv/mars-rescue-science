@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>火星科学家 · 第四章：太空导航</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Ma+Shan+Zheng&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--text-primary:#f5f0e8;--accent-warm:#ff6b35;--accent-blue:#4ecdc4;--accent-yellow:#ffe66d;--accent-green:#a8e06c;--accent-red:#ff6b6b;--accent-purple:#a29bfe;--science-bg:rgba(30,60,114,0.95);--quiz-bg:rgba(20,80,60,0.95)}
+  html,body{width:100%;height:100%;overflow:hidden;font-family:'ZCOOL KuaiLe','Ma Shan Zheng',sans-serif;background:#0a0a1a;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .page{position:absolute;top:0;left:0;width:100%;height:100%;display:none;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+  .page.active{display:flex}
+  .page-illustration{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:1}
+  .content-bottom{position:absolute;bottom:8%;width:100%;display:flex;flex-direction:column;align-items:center;z-index:10}
+  .content-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;display:flex;flex-direction:column;align-items:center;z-index:10}
+  .text-bubble{max-width:85%;padding:1.2rem 1.5rem;border-radius:20px;font-size:clamp(1.1rem,3vw,1.5rem);line-height:1.8;text-align:center;margin:0.5rem}
+  .text-bubble.narrator{background:rgba(0,0,0,0.75);color:var(--text-primary);border:2px solid rgba(255,255,255,0.1)}
+  .text-bubble.mark{background:rgba(255,107,53,0.85);color:white;border:2px solid rgba(255,255,255,0.2)}
+  .science-panel{max-width:90%;padding:1.5rem;border-radius:20px;background:var(--science-bg);color:var(--text-primary);border:2px solid rgba(78,205,196,0.3);font-size:clamp(1rem,2.8vw,1.3rem);line-height:1.8}
+  .quiz-box{max-width:90%;padding:1.5rem;border-radius:20px;background:var(--quiz-bg);color:var(--text-primary)}
+  .quiz-question{font-size:clamp(1.1rem,3vw,1.4rem);margin-bottom:1rem;text-align:center;line-height:1.6}
+  .quiz-options{display:flex;flex-direction:column;gap:0.8rem}
+  .quiz-option{padding:0.8rem 1.2rem;border-radius:16px;cursor:pointer;font-family:inherit;font-size:clamp(1rem,2.5vw,1.3rem);border:3px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:var(--text-primary);text-align:center;transition:all 0.3s}
+  .quiz-option:active{transform:scale(0.97)}
+  .quiz-option.correct{background:rgba(46,204,113,0.3);border-color:#2ecc71;animation:correctPulse 0.5s ease}
+  .quiz-option.wrong{background:rgba(231,76,60,0.3);border-color:#e74c3c;animation:shake 0.5s ease}
+  .quiz-option.disabled{pointer-events:none;opacity:0.5}
+  .quiz-feedback{margin-top:0.8rem;text-align:center;font-size:clamp(0.9rem,2.5vw,1.2rem)}
+  .highlight{color:var(--accent-yellow);font-weight:bold}
+  .highlight-blue{color:var(--accent-blue)}
+  .highlight-red{color:var(--accent-red)}
+  .term{border-bottom:2px dashed var(--accent-blue)}
+  .reward-counter{position:fixed;top:1.5%;right:1.5%;z-index:200;background:rgba(0,0,0,0.6);padding:0.4rem 0.8rem;border-radius:20px;font-size:clamp(0.9rem,2.5vw,1.2rem);color:var(--accent-yellow);border:2px solid rgba(255,230,109,0.3);transition:transform 0.3s}
+  .reward-counter.pulse{transform:scale(1.3)}
+  .nav-area{position:fixed;top:0;width:15%;height:100%;z-index:50;display:flex;align-items:center;cursor:pointer}
+  .nav-area.left{left:0;justify-content:flex-start}.nav-area.right{right:0;justify-content:flex-end}
+  .nav-hint{font-size:2rem;color:rgba(255,255,255,0.3);padding:1rem;transition:color 0.3s}
+  .nav-area:hover .nav-hint{color:rgba(255,255,255,0.7)}
+  .page-counter{position:fixed;bottom:1.5%;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:8px}
+  .page-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.3);transition:all 0.3s}
+  .page-dot.active{background:var(--accent-yellow);transform:scale(1.3)}
+  .ch-link{display:inline-block;margin-top:0.5rem;padding:0.8rem 2rem;background:var(--accent-warm);color:#fff;border-radius:30px;text-decoration:none;font-size:1.1em;transition:transform 0.2s}
+  .ch-link:active{transform:scale(0.95)}
+  .star-canvas{width:min(320px,85vw);height:min(280px,60vh);border-radius:16px;background:radial-gradient(ellipse at center,#0a0a2e,#000);border:2px solid rgba(255,230,109,0.2);cursor:pointer;touch-action:none}
+  @keyframes correctPulse{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  @media(orientation:portrait){.text-bubble{max-width:92%}.science-panel,.quiz-box{width:92%}}
+</style>
+</head>
+<body>
+
+<div class="reward-counter">🔧 × <span id="reward-count">0</span></div>
+<div class="nav-area left" onclick="prevPage()"><div class="nav-hint">‹</div></div>
+<div class="nav-area right" onclick="nextPage()"><div class="nav-hint">›</div></div>
+<div class="page-counter" id="page-counter"></div>
+
+<!-- Page 0: Cover -->
+<div class="page active" data-page="0" style="background: linear-gradient(180deg, #000010 0%, #0a0a3a 50%, #1a1a5a 100%);">
+  <div class="content-center">
+    <div style="font-size:clamp(2.5rem,7vw,4rem);color:var(--accent-yellow);text-shadow:2px 2px 15px rgba(0,0,0,0.7);">
+      🧭 太空导航
+    </div>
+    <div style="font-size:clamp(1.2rem,3.5vw,1.8rem);color:var(--text-primary);margin-top:1rem;opacity:0.8;">
+      第四章 · 火星科学家
+    </div>
+    <div style="font-size:clamp(0.9rem,2.5vw,1.1rem);color:rgba(255,255,255,0.5);margin-top:2rem;">
+      👆 点击右边翻页
+    </div>
+  </div>
+</div>
+
+<!-- Page 1: Setup - need to find direction -->
+<div class="page" data-page="1" style="background:linear-gradient(180deg,#1a0a00,#3d1a00);">
+  <div class="content-center">
+    <div class="text-bubble narrator">
+      马克需要去一个很远的地方——<br><br>
+      那里有一台<span class="highlight">很老的探测器</span>，<br>
+      也许能帮他联系地球。<br><br>
+      但是……火星上没有路标，<br>
+      <span class="highlight-red">没有GPS</span>，没有手机信号。<br><br>
+      他怎么找到方向？ 🤔
+    </div>
+  </div>
+</div>
+
+<!-- Page 2: Stars for navigation -->
+<div class="page" data-page="2" style="background:linear-gradient(180deg,#000005,#0a0a2a);">
+  <img class="page-illustration" src="images/ch4-stars-nav.png" alt="" onerror="this.style.display='none'">
+  <div class="content-bottom">
+    <div class="text-bubble mark">
+      "古代的水手靠星星航海，<br>
+      我也可以！"
+    </div>
+  </div>
+</div>
+
+<!-- Page 3: Science - star navigation -->
+<div class="page" data-page="3" style="background:linear-gradient(180deg,#0a0a1a,#1a1a3a);">
+  <div class="content-center">
+    <div class="science-panel">
+      🔬 <span class="highlight">科学时间：用星星导航</span><br><br>
+      几千年前，水手们没有GPS，<br>
+      但他们能穿越大海！怎么做到的？<br><br>
+      ⭐ 找到<span class="highlight-blue">北极星</span>——它永远在北方<br>
+      ⭐ 看<span class="term">星座</span>的位置——判断方向<br>
+      ⭐ 星星的高度——计算纬度<br><br>
+      马克在火星上也能看到星星！<br>
+      虽然没有北极星，<br>
+      但他可以用<span class="highlight">其他星座</span>来判断方向。
+    </div>
+  </div>
+</div>
+
+<!-- Page 4: Constellation game -->
+<div class="page" data-page="4" style="background:linear-gradient(180deg,#000005,#0a0a1a);">
+  <div class="content-center">
+    <div class="quiz-box" style="width:92%;">
+      <div class="quiz-question">⭐ 连星星：按顺序点亮北斗七星！<br><span style="font-size:0.85em;opacity:0.7;">按 1→2→3→4→5→6→7 的顺序点击</span></div>
+      <canvas class="star-canvas" id="star-canvas"></canvas>
+      <div class="quiz-feedback" id="star-feedback" style="margin-top:0.5rem;text-align:center;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 5: Compass problem -->
+<div class="page" data-page="5" style="background:linear-gradient(180deg,#1a1a0a,#2d2d1a);">
+  <img class="page-illustration" src="images/ch4-no-compass.png" alt="" onerror="this.style.display='none'">
+  <div class="content-bottom">
+    <div class="text-bubble narrator">
+      马克试着用指南针……<br><br>
+      但指针乱转！<br>
+      在火星上，<span class="highlight-red">指南针不管用</span>！
+    </div>
+  </div>
+</div>
+
+<!-- Page 6: Science - magnetic field -->
+<div class="page" data-page="6" style="background:linear-gradient(180deg,#0a1628,#1a2a4a);">
+  <div class="content-center">
+    <div class="science-panel">
+      🔬 <span class="highlight">科学时间：为什么指南针不管用？</span><br><br>
+      地球有一个巨大的<span class="highlight-blue">磁场</span>——<br>
+      就像一块超级大磁铁！🧲<br><br>
+      指南针的针被磁场吸引，<br>
+      所以总是指向<span class="highlight">北方</span>。<br><br>
+      但火星<span class="highlight-red">没有全球磁场</span>！<br>
+      火星的"内部发动机"很久以前就冷却了，<br>
+      磁场消失了。<br><br>
+      没有磁场 → 指南针<span class="highlight-red">失灵</span>！
+    </div>
+  </div>
+</div>
+
+<!-- Page 7: Quiz - compass -->
+<div class="page" data-page="7" style="background:linear-gradient(180deg,#1a1a0a,#2d2d1a);">
+  <div class="content-center">
+    <div class="quiz-box">
+      <div class="quiz-question">🧠 为什么指南针在火星上不能用？</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkCompass(this,'a')">A. 火星太冷了，指南针冻住了</div>
+        <div class="quiz-option" onclick="checkCompass(this,'b')">B. 火星没有全球磁场</div>
+        <div class="quiz-option" onclick="checkCompass(this,'c')">C. 火星上没有北方</div>
+      </div>
+      <div class="quiz-feedback" id="compass-feedback"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 8: Pathfinder -->
+<div class="page" data-page="8" style="background:linear-gradient(180deg,#2d1a00,#5a3000);">
+  <img class="page-illustration" src="images/ch4-pathfinder.png" alt="" onerror="this.style.display='none'">
+  <div class="content-bottom">
+    <div class="text-bubble narrator">
+      靠着星星导航，马克终于找到了<br>
+      <span class="highlight">探路者号</span>（Pathfinder）！<br><br>
+      这是 1997 年降落在火星上的探测器。<br>
+      虽然已经沉睡了很多年……
+    </div>
+    <div class="text-bubble mark" style="margin-top:0.3rem;">
+      "老家伙，该醒醒了！<br>
+      帮我给地球<span class="highlight">打个电话</span>！"
+    </div>
+  </div>
+</div>
+
+<!-- Page 9: Fun fact -->
+<div class="page" data-page="9" style="background:linear-gradient(180deg,#0a1a0a,#1a3a1a);">
+  <div class="content-center">
+    <div class="science-panel">
+      💡 <span class="highlight">你知道吗？</span><br><br>
+      探路者号是真实存在的！🛸<br>
+      它在 <span class="highlight-blue">1997 年 7 月 4 日</span>降落火星，<br>
+      带着一辆叫"旅居者号"的小车。<br><br>
+      它是第一个在火星上<br>
+      <span class="highlight">成功行驶</span>的机器人！<br><br>
+      虽然只工作了 83 天，<br>
+      但马克在故事里把它<span class="highlight-blue">重新唤醒</span>了，<br>
+      用它来跟地球通信！📡
+    </div>
+  </div>
+</div>
+
+<!-- Page 10: Chapter summary + next -->
+<div class="page" data-page="10" style="background:linear-gradient(180deg,#0a0a2e,#1a1a3e);">
+  <div class="content-center">
+    <div class="science-panel" style="text-align:left;">
+      <div style="text-align:center;font-size:1.3em;margin-bottom:1rem;">📚 你学到了什么</div>
+      <div>✅ 古代水手和马克都用<span class="highlight-blue">星星</span>来导航</div><br>
+      <div>✅ 指南针靠磁场工作，火星<span class="highlight-red">没有</span>全球磁场</div><br>
+      <div>✅ 火星上有以前发射的老探测器，可以重新利用</div><br>
+      <div>✅ 探路者号 1997 年降落火星，是真实的！</div>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <a class="ch-link" href="ch5.html">🧑‍🚀 下一章：修理宇航服 →</a>
+    </div>
+    <div style="margin-top:1rem;opacity:0.5;font-size:0.9rem;">
+      <a href="index.html" style="color:var(--text-primary);text-decoration:none;">📖 回到目录</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const pages=document.querySelectorAll('.page');let currentPage=0;
+const REWARD_KEY='mars_science_rewards';
+let rewards=parseInt(localStorage.getItem(REWARD_KEY)||'0');
+function updateRewardDisplay(){document.getElementById('reward-count').textContent=rewards}
+function addReward(n){rewards+=n;localStorage.setItem(REWARD_KEY,rewards);updateRewardDisplay();const c=document.querySelector('.reward-counter');c.classList.add('pulse');setTimeout(()=>c.classList.remove('pulse'),500)}
+updateRewardDisplay();
+function showPage(n){if(n<0||n>=pages.length)return;pages[currentPage].classList.remove('active');pages[n].classList.add('active');currentPage=n;updateDots()}
+function nextPage(){showPage(currentPage+1)}
+function prevPage(){showPage(currentPage-1)}
+const dotC=document.getElementById('page-counter');
+pages.forEach((_,i)=>{const d=document.createElement('div');d.className='page-dot'+(i===0?' active':'');dotC.appendChild(d)});
+function updateDots(){dotC.querySelectorAll('.page-dot').forEach((d,i)=>d.classList.toggle('active',i===currentPage))}
+let touchStartX=0;
+document.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{const diff=touchStartX-e.changedTouches[0].clientX;if(Math.abs(diff)>50){diff>0?nextPage():prevPage()}});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')nextPage();if(e.key==='ArrowLeft')prevPage()});
+
+// Compass quiz
+function checkCompass(el,ans){
+  el.parentElement.querySelectorAll('.quiz-option').forEach(o=>o.classList.add('disabled'));
+  const fb=document.getElementById('compass-feedback');
+  if(ans==='b'){el.classList.add('correct');fb.textContent='✅ 对！火星没有全球磁场，所以指南针的针找不到方向！';addReward(1)}
+  else if(ans==='a'){el.classList.add('wrong');fb.textContent='❌ 虽然火星很冷，但指南针不是因为冷才不管用的哦。'}
+  else{el.classList.add('wrong');fb.textContent='❌ 火星有北方和南方，只是没有磁场让指南针指向那里。'}
+}
+
+// Constellation connect-the-dots game
+const canvas=document.getElementById('star-canvas');
+const ctx=canvas.getContext('2d');
+// Big Dipper (北斗七星) star positions (relative 0-1)
+const stars=[
+  {x:0.15,y:0.35},{x:0.28,y:0.28},{x:0.42,y:0.30},{x:0.52,y:0.40},
+  {x:0.62,y:0.55},{x:0.78,y:0.52},{x:0.82,y:0.38}
+];
+let starNext=0;let starDone=false;
+
+function initCanvas(){
+  canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;
+  ctx.scale(2,2);
+  drawStars();
+}
+
+function drawStars(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  ctx.clearRect(0,0,w,h);
+  // Draw background sparkles
+  for(let i=0;i<40;i++){
+    ctx.fillStyle=`rgba(255,255,255,${Math.random()*0.3+0.1})`;
+    ctx.beginPath();ctx.arc(Math.random()*w,Math.random()*h,Math.random()*1.5+0.5,0,Math.PI*2);ctx.fill();
+  }
+  // Draw connected lines
+  ctx.strokeStyle='rgba(255,230,109,0.6)';ctx.lineWidth=2;
+  for(let i=0;i<starNext-1;i++){
+    ctx.beginPath();ctx.moveTo(stars[i].x*w,stars[i].y*h);ctx.lineTo(stars[i+1].x*w,stars[i+1].y*h);ctx.stroke();
+  }
+  // Draw stars
+  stars.forEach((s,i)=>{
+    const lit=i<starNext;
+    ctx.fillStyle=lit?'#ffe66d':'rgba(255,255,255,0.7)';
+    ctx.beginPath();ctx.arc(s.x*w,s.y*h,lit?8:6,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=lit?'#fff':'rgba(255,255,255,0.5)';
+    ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(''+(i+1),s.x*w,s.y*h-14);
+  });
+}
+
+canvas.addEventListener('click',e=>{
+  if(starDone)return;
+  const rect=canvas.getBoundingClientRect();
+  const cx=(e.clientX-rect.left),cy=(e.clientY-rect.top);
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  const target=stars[starNext];
+  const dx=cx-target.x*w,dy=cy-target.y*h;
+  if(Math.sqrt(dx*dx+dy*dy)<25){
+    starNext++;drawStars();
+    if(starNext===stars.length){
+      starDone=true;
+      document.getElementById('star-feedback').textContent='🎉 北斗七星连好了！古人就是这样找到方向的！';
+      addReward(1);
+    }
+  }
+});
+canvas.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  if(starDone)return;
+  const rect=canvas.getBoundingClientRect();
+  const t=e.touches[0];
+  const cx=t.clientX-rect.left,cy=t.clientY-rect.top;
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  const target=stars[starNext];
+  const dx=cx-target.x*w,dy=cy-target.y*h;
+  if(Math.sqrt(dx*dx+dy*dy)<30){
+    starNext++;drawStars();
+    if(starNext===stars.length){
+      starDone=true;
+      document.getElementById('star-feedback').textContent='🎉 北斗七星连好了！古人就是这样找到方向的！';
+      addReward(1);
+    }
+  }
+},{passive:false});
+
+// Init canvas when page becomes visible
+const observer=new MutationObserver(()=>{
+  const p=document.querySelector('[data-page="4"]');
+  if(p&&p.classList.contains('active')&&!starDone){setTimeout(initCanvas,100)}
+});
+observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+</script>
+</body>
+</html>

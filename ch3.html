@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>火星科学家 · 第三章：救命的氧气</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Ma+Shan+Zheng&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--text-primary:#f5f0e8;--accent-warm:#ff6b35;--accent-blue:#4ecdc4;--accent-yellow:#ffe66d;--accent-green:#a8e06c;--accent-red:#ff6b6b;--accent-purple:#a29bfe;--science-bg:rgba(30,60,114,0.95);--quiz-bg:rgba(20,80,60,0.95)}
+  html,body{width:100%;height:100%;overflow:hidden;font-family:'ZCOOL KuaiLe','Ma Shan Zheng',sans-serif;background:#0a0a1a;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .page{position:absolute;top:0;left:0;width:100%;height:100%;display:none;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+  .page.active{display:flex}
+  .page-illustration{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:1}
+  .content-bottom{position:absolute;bottom:8%;width:100%;display:flex;flex-direction:column;align-items:center;z-index:10}
+  .content-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;display:flex;flex-direction:column;align-items:center;z-index:10}
+  .text-bubble{max-width:85%;padding:1.2rem 1.5rem;border-radius:20px;font-size:clamp(1.1rem,3vw,1.5rem);line-height:1.8;text-align:center;margin:0.5rem}
+  .text-bubble.narrator{background:rgba(0,0,0,0.75);color:var(--text-primary);border:2px solid rgba(255,255,255,0.1)}
+  .text-bubble.mark{background:rgba(255,107,53,0.85);color:white;border:2px solid rgba(255,255,255,0.2)}
+  .science-panel{max-width:90%;padding:1.5rem;border-radius:20px;background:var(--science-bg);color:var(--text-primary);border:2px solid rgba(78,205,196,0.3);font-size:clamp(1rem,2.8vw,1.3rem);line-height:1.8}
+  .quiz-box{max-width:90%;padding:1.5rem;border-radius:20px;background:var(--quiz-bg);color:var(--text-primary)}
+  .quiz-question{font-size:clamp(1.1rem,3vw,1.4rem);margin-bottom:1rem;text-align:center;line-height:1.6}
+  .quiz-options{display:flex;flex-direction:column;gap:0.8rem}
+  .quiz-option{padding:0.8rem 1.2rem;border-radius:16px;cursor:pointer;font-family:inherit;font-size:clamp(1rem,2.5vw,1.3rem);border:3px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:var(--text-primary);text-align:center;transition:all 0.3s}
+  .quiz-option:active{transform:scale(0.97)}
+  .quiz-option.correct{background:rgba(46,204,113,0.3);border-color:#2ecc71;animation:correctPulse 0.5s ease}
+  .quiz-option.wrong{background:rgba(231,76,60,0.3);border-color:#e74c3c;animation:shake 0.5s ease}
+  .quiz-option.disabled{pointer-events:none;opacity:0.5}
+  .quiz-feedback{margin-top:0.8rem;text-align:center;font-size:clamp(0.9rem,2.5vw,1.2rem)}
+  .highlight{color:var(--accent-yellow);font-weight:bold}
+  .highlight-blue{color:var(--accent-blue)}
+  .highlight-red{color:var(--accent-red)}
+  .term{border-bottom:2px dashed var(--accent-blue)}
+  .reward-counter{position:fixed;top:1.5%;right:1.5%;z-index:200;background:rgba(0,0,0,0.6);padding:0.4rem 0.8rem;border-radius:20px;font-size:clamp(0.9rem,2.5vw,1.2rem);color:var(--accent-yellow);border:2px solid rgba(255,230,109,0.3);transition:transform 0.3s}
+  .reward-counter.pulse{transform:scale(1.3)}
+  .nav-area{position:fixed;top:0;width:15%;height:100%;z-index:50;display:flex;align-items:center;cursor:pointer}
+  .nav-area.left{left:0;justify-content:flex-start}.nav-area.right{right:0;justify-content:flex-end}
+  .nav-hint{font-size:2rem;color:rgba(255,255,255,0.3);padding:1rem;transition:color 0.3s}
+  .nav-area:hover .nav-hint{color:rgba(255,255,255,0.7)}
+  .page-counter{position:fixed;bottom:1.5%;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:8px}
+  .page-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.3);transition:all 0.3s}
+  .page-dot.active{background:var(--accent-yellow);transform:scale(1.3)}
+  .ch-link{display:inline-block;margin-top:0.5rem;padding:0.8rem 2rem;background:var(--accent-warm);color:#fff;border-radius:30px;text-decoration:none;font-size:1.1em;transition:transform 0.2s}
+  .ch-link:active{transform:scale(0.95)}
+  .match-container{display:flex;flex-direction:column;gap:1rem;align-items:center}
+  .match-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+  .match-item{padding:0.6rem 1rem;border-radius:14px;cursor:pointer;font-family:inherit;font-size:clamp(0.95rem,2.5vw,1.2rem);border:3px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:var(--text-primary);text-align:center;transition:all 0.3s;min-width:80px}
+  .match-item.selected{border-color:var(--accent-yellow);background:rgba(255,230,109,0.2)}
+  .match-item.matched{border-color:#2ecc71;background:rgba(46,204,113,0.25);pointer-events:none;opacity:0.8}
+  .match-item.wrong-flash{border-color:#e74c3c;background:rgba(231,76,60,0.25);animation:shake 0.5s ease}
+  @keyframes correctPulse{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  @media(orientation:portrait){.text-bubble{max-width:92%}.science-panel,.quiz-box{width:92%}}
+</style>
+</head>
+<body>
+
+<div class="reward-counter">🔧 × <span id="reward-count">0</span></div>
+<div class="nav-area left" onclick="prevPage()"><div class="nav-hint">‹</div></div>
+<div class="nav-area right" onclick="nextPage()"><div class="nav-hint">›</div></div>
+<div class="page-counter" id="page-counter"></div>
+
+<!-- Page 0: Cover -->
+<div class="page active" data-page="0" style="background: linear-gradient(180deg, #0a1a2a 0%, #1a3a5a 50%, #2a5a8a 100%);">
+  <div class="content-center">
+    <div style="font-size:clamp(2.5rem,7vw,4rem);color:var(--accent-yellow);text-shadow:2px 2px 15px rgba(0,0,0,0.7);">
+      💨 救命的氧气
+    </div>
+    <div style="font-size:clamp(1.2rem,3.5vw,1.8rem);color:var(--text-primary);margin-top:1rem;opacity:0.8;">
+      第三章 · 火星科学家
+    </div>
+    <div style="font-size:clamp(0.9rem,2.5vw,1.1rem);color:rgba(255,255,255,0.5);margin-top:2rem;">
+      👆 点击右边翻页
+    </div>
+  </div>
+</div>
+
+<!-- Page 1: Setup - breathing trouble -->
+<div class="page" data-page="1" style="background:linear-gradient(180deg,#0a1628,#1a2a4a);">
+  <img class="page-illustration" src="images/ch3-breathing.png" alt="" onerror="this.style.display='none'">
+  <div class="content-bottom">
+    <div class="text-bubble narrator">
+      马克在基地里深呼吸。<br><br>
+      吸气……呼气……<br>
+      吸气……呼气……<br><br>
+      这件事好像很简单，对吧？<br>
+      但在火星上，<span class="highlight">呼吸可不简单</span>！
+    </div>
+  </div>
+</div>
+
+<!-- Page 2: Science - what do we breathe -->
+<div class="page" data-page="2" style="background:linear-gradient(180deg,#0a1a2a,#1a2a4a);">
+  <div class="content-center">
+    <div class="science-panel">
+      🔬 <span class="highlight">科学时间：呼吸是什么？</span><br><br>
+      你每次呼吸，身体都在做交换：<br><br>
+      <span style="font-size:1.3em;">
+        吸进去 → 💨 <span class="highlight-blue">氧气</span>（O₂）<br>
+        吐出来 → 💨 <span class="highlight-red">二氧化碳</span>（CO₂）
+      </span><br><br>
+      氧气是身体的"燃料"，<br>
+      帮助你跑步、思考、长大！<br><br>
+      没有氧气，人只能坚持<span class="highlight">几分钟</span>。
+    </div>
+  </div>
+</div>
+
+<!-- Page 3: Quiz - breathing -->
+<div class="page" data-page="3" style="background:linear-gradient(180deg,#1a1a0a,#2d2d1a);">
+  <div class="content-center">
+    <div class="quiz-box">
+      <div class="quiz-question">🧠 我们吸进去的是什么？<br>吐出来的又是什么？</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkBreath(this,'a')">A. 吸进二氧化碳，吐出氧气</div>
+        <div class="quiz-option" onclick="checkBreath(this,'b')">B. 吸进氧气，吐出二氧化碳</div>
+        <div class="quiz-option" onclick="checkBreath(this,'c')">C. 吸进氮气，吐出氢气</div>
+      </div>
+      <div class="quiz-feedback" id="breath-feedback"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 4: Mars atmosphere -->
+<div class="page" data-page="4" style="background:linear-gradient(180deg,#2d1500,#5a2a00);">
+  <img class="page-illustration" src="images/ch3-mars-air.png" alt="" onerror="this.style.display='none'">
+  <div class="content-bottom">
+    <div class="text-bubble narrator">
+      问题来了——<br><br>
+      火星的空气和地球<span class="highlight-red">完全不一样</span>！
+    </div>
+  </div>
+</div>
+
+<!-- Page 5: Science - Mars air composition -->
+<div class="page" data-page="5" style="background:linear-gradient(180deg,#1a0a0a,#2d1a0a);">
+  <div class="content-center">
+    <div class="science-panel">
+      🔬 <span class="highlight">科学时间：火星的空气</span><br><br>
+      🌍 地球空气：<br>
+      氮气 78% + <span class="highlight-blue">氧气 21%</span> + 其他 1%<br><br>
+      🔴 火星空气：<br>
+      <span class="highlight-red">二氧化碳 96%</span> + 氧气 <span class="highlight-red">0.13%</span><br><br>
+      火星上几乎全是二氧化碳！<br>
+      氧气少到<span class="highlight">几乎没有</span>。<br><br>
+      如果马克脱下头盔……<br>
+      <span class="highlight-red">一口气都喘不上来！</span> 😱
+    </div>
+  </div>
+</div>
+
+<!-- Page 6: Mark's solution -->
+<div class="page" data-page="6" style="background:linear-gradient(180deg,#0a2a1a,#1a3a2a);">
+  <img class="page-illustration" src="images/ch3-oxygenator.png" alt="" onerror="this.style.display='none'">
+  <div class="content-bottom">
+    <div class="text-bubble mark">
+      "火星上全是二氧化碳？<br>
+      那我把它<span class="highlight">拆开</span>不就行了！"
+    </div>
+  </div>
+</div>
+
+<!-- Page 7: Science - oxygenator -->
+<div class="page" data-page="7" style="background:linear-gradient(180deg,#0a1a2a,#1a2a4a);">
+  <div class="content-center">
+    <div class="science-panel">
+      🔬 <span class="highlight">科学时间：造氧机器</span><br><br>
+      二氧化碳的化学式是 <span class="highlight-blue">CO₂</span><br>
+      里面有1个碳（C）和 2个<span class="highlight">氧</span>（O）！<br><br>
+      <span style="font-size:1.3em;">
+        CO₂ → C + <span class="highlight-blue">O₂</span>
+      </span><br><br>
+      用特殊的机器把二氧化碳"拆开"，<br>
+      就能得到<span class="highlight">氧气</span>！<br><br>
+      基地里的<span class="term">制氧机</span>（oxygenator）<br>
+      就是这么做的！👏
+    </div>
+  </div>
+</div>
+
+<!-- Page 8: Matching game - breathing methods -->
+<div class="page" data-page="8" style="background:linear-gradient(180deg,#0a2a2a,#1a3a3a);">
+  <div class="content-center">
+    <div class="quiz-box" style="width:92%;">
+      <div class="quiz-question">🎯 配对游戏：谁用什么呼吸？<br><span style="font-size:0.85em;opacity:0.7;">先点一个生物，再点它的呼吸方式</span></div>
+      <div class="match-container">
+        <div class="match-row" id="match-animals">
+          <div class="match-item" data-match="fish" onclick="matchSelect(this,'animal')">🐟 鱼</div>
+          <div class="match-item" data-match="human" onclick="matchSelect(this,'animal')">🧑 人类</div>
+          <div class="match-item" data-match="tree" onclick="matchSelect(this,'animal')">🌳 大树</div>
+        </div>
+        <div style="font-size:1.5rem;color:rgba(255,255,255,0.4);">⬇️ 配对 ⬇️</div>
+        <div class="match-row" id="match-methods">
+          <div class="match-item" data-match="tree" onclick="matchSelect(this,'method')">🍃 叶子</div>
+          <div class="match-item" data-match="fish" onclick="matchSelect(this,'method')">🫧 鳃</div>
+          <div class="match-item" data-match="human" onclick="matchSelect(this,'method')">🫁 肺</div>
+        </div>
+      </div>
+      <div class="quiz-feedback" id="match-feedback" style="margin-top:0.8rem;text-align:center;font-size:clamp(0.9rem,2.5vw,1.2rem);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 9: Fun fact -->
+<div class="page" data-page="9" style="background:linear-gradient(180deg,#0a1a0a,#1a3a1a);">
+  <div class="content-center">
+    <div class="science-panel">
+      💡 <span class="highlight">你知道吗？</span><br><br>
+      NASA 真的造了一台火星制氧机！<br>
+      它叫 <span class="highlight-blue">MOXIE</span>，<br>
+      2021年在火星上成功制造了氧气！🎉<br><br>
+      虽然只造出来一点点——<br>
+      大约够一个人呼吸 <span class="highlight">10 分钟</span>，<br><br>
+      但这是人类第一次<br>
+      在<span class="highlight-blue">另一个星球上造氧气</span>！🚀
+    </div>
+  </div>
+</div>
+
+<!-- Page 10: Chapter summary + next -->
+<div class="page" data-page="10" style="background:linear-gradient(180deg,#0a0a2e,#1a1a3e);">
+  <div class="content-center">
+    <div class="science-panel" style="text-align:left;">
+      <div style="text-align:center;font-size:1.3em;margin-bottom:1rem;">📚 你学到了什么</div>
+      <div>✅ 人吸入<span class="highlight-blue">氧气</span>（O₂），呼出<span class="highlight-red">二氧化碳</span>（CO₂）</div><br>
+      <div>✅ 火星空气 96% 是二氧化碳，氧气只有 0.13%</div><br>
+      <div>✅ 制氧机能把 CO₂ 拆成 C + O₂</div><br>
+      <div>✅ 不同生物用不同方式呼吸：肺、鳃、叶子</div>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <a class="ch-link" href="ch4.html">🧭 下一章：太空导航 →</a>
+    </div>
+    <div style="margin-top:1rem;opacity:0.5;font-size:0.9rem;">
+      <a href="index.html" style="color:var(--text-primary);text-decoration:none;">📖 回到目录</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const pages=document.querySelectorAll('.page');let currentPage=0;
+const REWARD_KEY='mars_science_rewards';
+let rewards=parseInt(localStorage.getItem(REWARD_KEY)||'0');
+function updateRewardDisplay(){document.getElementById('reward-count').textContent=rewards}
+function addReward(n){rewards+=n;localStorage.setItem(REWARD_KEY,rewards);updateRewardDisplay();const c=document.querySelector('.reward-counter');c.classList.add('pulse');setTimeout(()=>c.classList.remove('pulse'),500)}
+updateRewardDisplay();
+function showPage(n){if(n<0||n>=pages.length)return;pages[currentPage].classList.remove('active');pages[n].classList.add('active');currentPage=n;updateDots()}
+function nextPage(){showPage(currentPage+1)}
+function prevPage(){showPage(currentPage-1)}
+const dotC=document.getElementById('page-counter');
+pages.forEach((_,i)=>{const d=document.createElement('div');d.className='page-dot'+(i===0?' active':'');dotC.appendChild(d)});
+function updateDots(){dotC.querySelectorAll('.page-dot').forEach((d,i)=>d.classList.toggle('active',i===currentPage))}
+let touchStartX=0;
+document.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{const diff=touchStartX-e.changedTouches[0].clientX;if(Math.abs(diff)>50){diff>0?nextPage():prevPage()}});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')nextPage();if(e.key==='ArrowLeft')prevPage()});
+
+// Breathing quiz
+function checkBreath(el,ans){
+  el.parentElement.querySelectorAll('.quiz-option').forEach(o=>o.classList.add('disabled'));
+  const fb=document.getElementById('breath-feedback');
+  if(ans==='b'){el.classList.add('correct');fb.textContent='✅ 对！吸进氧气，吐出二氧化碳。身体用氧气来获得能量！';addReward(1)}
+  else if(ans==='a'){el.classList.add('wrong');fb.textContent='❌ 反了哦！我们吸进的是氧气，吐出来的才是二氧化碳。'}
+  else{el.classList.add('wrong');fb.textContent='❌ 不对哦。我们主要吸进氧气，吐出二氧化碳。'}
+}
+
+// Matching game
+let matchState={animal:null,method:null,matched:0};
+function matchSelect(el,type){
+  if(el.classList.contains('matched'))return;
+  const row=type==='animal'?'match-animals':'match-methods';
+  document.getElementById(row).querySelectorAll('.match-item').forEach(i=>{if(!i.classList.contains('matched'))i.classList.remove('selected')});
+  el.classList.add('selected');
+  matchState[type]=el;
+  if(matchState.animal&&matchState.method){
+    const a=matchState.animal.dataset.match;
+    const m=matchState.method.dataset.match;
+    const fb=document.getElementById('match-feedback');
+    if(a===m){
+      matchState.animal.classList.add('matched');matchState.animal.classList.remove('selected');
+      matchState.method.classList.add('matched');matchState.method.classList.remove('selected');
+      matchState.matched++;
+      const msgs=['🐟 鱼用鳃在水里呼吸！','🧑 人类用肺呼吸空气！','🌳 大树用叶子吸收阳光和CO₂！'];
+      fb.textContent='✅ '+msgs[matchState.matched-1]||'配对成功！';
+      if(matchState.matched===3){fb.textContent='🎉 全部配对成功！你是呼吸专家！';addReward(1)}
+    }else{
+      matchState.animal.classList.add('wrong-flash');matchState.method.classList.add('wrong-flash');
+      fb.textContent='❌ 不对哦，再想想！';
+      setTimeout(()=>{
+        if(matchState.animal)matchState.animal.classList.remove('wrong-flash','selected');
+        if(matchState.method)matchState.method.classList.remove('wrong-flash','selected');
+      },600);
+    }
+    matchState.animal=null;matchState.method=null;
+  }
+}
+</script>
+</body>
+</html>

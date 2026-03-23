@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>火星科学家 · 第五章：修理宇航服</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Ma+Shan+Zheng&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--text-primary:#f5f0e8;--accent-warm:#ff6b35;--accent-blue:#4ecdc4;--accent-yellow:#ffe66d;--accent-green:#a8e06c;--accent-red:#ff6b6b;--accent-purple:#a29bfe;--science-bg:rgba(30,60,114,0.95);--quiz-bg:rgba(20,80,60,0.95)}
+  html,body{width:100%;height:100%;overflow:hidden;font-family:'ZCOOL KuaiLe','Ma Shan Zheng',sans-serif;background:#0a0a1a;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .page{position:absolute;top:0;left:0;width:100%;height:100%;display:none;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+  .page.active{display:flex}
+  .page-illustration{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:1}
+  .content-bottom{position:absolute;bottom:8%;width:100%;display:flex;flex-direction:column;align-items:center;z-index:10}
+  .content-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;display:flex;flex-direction:column;align-items:center;z-index:10}
+  .text-bubble{max-width:85%;padding:1.2rem 1.5rem;border-radius:20px;font-size:clamp(1.1rem,3vw,1.5rem);line-height:1.8;text-align:center;margin:0.5rem}
+  .text-bubble.narrator{background:rgba(0,0,0,0.75);color:var(--text-primary);border:2px solid rgba(255,255,255,0.1)}
+  .text-bubble.mark{background:rgba(255,107,53,0.85);color:white;border:2px solid rgba(255,255,255,0.2)}
+  .science-panel{max-width:90%;padding:1.5rem;border-radius:20px;background:var(--science-bg);color:var(--text-primary);border:2px solid rgba(78,205,196,0.3);font-size:clamp(1rem,2.8vw,1.3rem);line-height:1.8}
+  .quiz-box{max-width:90%;padding:1.5rem;border-radius:20px;background:var(--quiz-bg);color:var(--text-primary)}
+  .quiz-question{font-size:clamp(1.1rem,3vw,1.4rem);margin-bottom:1rem;text-align:center;line-height:1.6}
+  .quiz-options{display:flex;flex-direction:column;gap:0.8rem}
+  .quiz-option{padding:0.8rem 1.2rem;border-radius:16px;cursor:pointer;font-family:inherit;font-size:clamp(1rem,2.5vw,1.3rem);border:3px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:var(--text-primary);text-align:center;transition:all 0.3s}
+  .quiz-option:active{transform:scale(0.97)}
+  .quiz-option.correct{background:rgba(46,204,113,0.3);border-color:#2ecc71;animation:correctPulse 0.5s ease}
+  .quiz-option.wrong{background:rgba(231,76,60,0.3);border-color:#e74c3c;animation:shake 0.5s ease}
+  .quiz-option.disabled{pointer-events:none;opacity:0.5}
+  .quiz-feedback{margin-top:0.8rem;text-align:center;font-size:clamp(0.9rem,2.5vw,1.2rem)}
+  .highlight{color:var(--accent-yellow);font-weight:bold}
+  .highlight-blue{color:var(--accent-blue)}
+  .highlight-red{color:var(--accent-red)}
+  .term{border-bottom:2px dashed var(--accent-blue)}
+  .reward-counter{position:fixed;top:1.5%;right:1.5%;z-index:200;background:rgba(0,0,0,0.6);padding:0.4rem 0.8rem;border-radius:20px;font-size:clamp(0.9rem,2.5vw,1.2rem);color:var(--accent-yellow);border:2px solid rgba(255,230,109,0.3);transition:transform 0.3s}
+  .reward-counter.pulse{transform:scale(1.3)}
+  .nav-area{position:fixed;top:0;width:15%;height:100%;z-index:50;display:flex;align-items:center;cursor:pointer}
+  .nav-area.left{left:0;justify-content:flex-start}.nav-area.right{right:0;justify-content:flex-end}
+  .nav-hint{font-size:2rem;color:rgba(255,255,255,0.3);padding:1rem;transition:color 0.3s}
+  .nav-area:hover .nav-hint{color:rgba(255,255,255,0.7)}
+  .page-counter{position:fixed;bottom:1.5%;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:8px}
+  .page-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.3);transition:all 0.3s}
+  .page-dot.active{background:var(--accent-yellow);transform:scale(1.3)}
+  .ch-link{display:inline-block;margin-top:0.5rem;padding:0.8rem 2rem;background:var(--accent-warm);color:#fff;border-radius:30px;text-decoration:none;font-size:1.1em;transition:transform 0.2s}
+  .ch-link:active{transform:scale(0.95)}
+  .slider-container{display:flex;flex-direction:column;align-items:center;gap:0.8rem;width:85%}
+  .pressure-slider{width:100%;-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;background:linear-gradient(90deg,#1a1a3a,#4ecdc4,#ff6b35);outline:none;cursor:pointer}
+  .pressure-slider::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--accent-yellow);border:3px solid white;cursor:pointer}
+  .balloon-display{font-size:clamp(3rem,10vw,6rem);transition:transform 0.3s;display:inline-block}
+  .pressure-label{font-size:clamp(1rem,2.5vw,1.3rem);color:var(--accent-blue);text-align:center}
+  @keyframes correctPulse{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.8)}100%{transform:scale(0);opacity:0}}
+  @media(orientation:portrait){.text-bubble{max-width:92%}.science-panel,.quiz-box{width:92%}}
+</style>
+</head>
+<body>
+
+<div class="reward-counter">🔧 × <span id="reward-count">0</span></div>
+<div class="nav-area left" onclick="prevPage()"><div class="nav-hint">‹</div></div>
+<div class="nav-area right" onclick="nextPage()"><div class="nav-hint">›</div></div>
+<div class="page-counter" id="page-counter"></div>
+
+<!-- Page 0: Cover -->
+<div class="page active" data-page="0" style="background: linear-gradient(180deg, #1a1a2e 0%, #3a2a4a 50%, #5a3a6a 100%);">
+  <div class="content-center">
+    <div style="font-size:clamp(2.5rem,7vw,4rem);color:var(--accent-yellow);text-shadow:2px 2px 15px rgba(0,0,0,0.7);">
+      🧑‍🚀 修理宇航服
+    </div>
+    <div style="font-size:clamp(1.2rem,3.5vw,1.8rem);color:var(--text-primary);margin-top:1rem;opacity:0.8;">
+      第五章 · 火星科学家
+    </div>
+    <div style="font-size:clamp(0.9rem,2.5vw,1.1rem);color:rgba(255,255,255,0.5);margin-top:2rem;">
+      👆 点击右边翻页
+    </div>
+  </div>
+</div>
+
+<!-- Page 1: Setup - suit damage -->
+<div class="page" data-page="1" style="background:linear-gradient(180deg,#1a0a0a,#2d1a0a);">
+  <div class="content-center">
+    <div class="text-bubble narrator">
+      马克的宇航服破了一个小洞！😱<br><br>
+      在地球上，衣服破了没什么大不了。<br><br>
+      但在火星上……<br>
+      <span class="highlight-red">这可能要命！</span>
+    </div>
+    <div class="text-bubble mark">
+      "我得赶紧修好它，<br>
+      不然出去就完了！"
+    </div>
+  </div>
+</div>
+
+<!-- Page 2: Science - air pressure -->
+<div class="page" data-page="2" style="background:linear-gradient(180deg,#0a1628,#1a2a4a);">
+  <div class="content-center">
+    <div class="science-panel">
+      🔬 <span class="highlight">科学时间：什么是气压？</span><br><br>
+      空气虽然看不见，<br>
+      但它其实在<span class="highlight-blue">使劲推你</span>！<br><br>
+      想象你在游泳池底——<br>
+      水压着你的身体。<br>
+      空气也一样，只是你习惯了。<br><br>
+      地球上的气压 = <span class="highlight">1个大气压</span><br>
+      相当于每平方厘米上<br>
+      放了 <span class="highlight-blue">1公斤</span> 的重量！<br><br>
+      你全身承受着大约<br>
+      <span class="highlight">10吨</span>的空气压力 🤯
+    </div>
+  </div>
+</div>
+
+<!-- Page 3: Balloon slider demo -->
+<div class="page" data-page="3" style="background:linear-gradient(180deg,#0a1a2a,#1a2a4a);">
+  <img class="page-illustration" src="images/ch5-balloon-demo.png" alt="" onerror="this.style.display='none'">
+  <div class="content-center">
+    <div class="quiz-box" style="width:92%;">
+      <div class="quiz-question">🎈 拖动滑块：看看气压变化时气球会怎样？</div>
+      <div class="slider-container">
+        <div class="balloon-display" id="balloon">🎈</div>
+        <input type="range" class="pressure-slider" id="pressure-slider" min="0" max="100" value="50">
+        <div class="pressure-label" id="pressure-label">地球表面：1 个大气压</div>
+      </div>
+      <div class="quiz-feedback" id="balloon-feedback"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 4: Mars pressure -->
+<div class="page" data-page="4" style="background:linear-gradient(180deg,#2d1500,#5a2a00);">
+  <div class="content-center">
+    <div class="science-panel">
+      🔬 <span class="highlight">科学时间：火星的气压</span><br><br>
+      火星的气压只有地球的<br>
+      <span class="highlight-red">0.6%</span>！<br><br>
+      <span style="font-size:1.2em;">
+        🌍 地球：1 大气压<br>
+        🔴 火星：<span class="highlight-red">0.006</span> 大气压
+      </span><br><br>
+      几乎就是<span class="term">真空</span>（vacuum）！<br><br>
+      如果没有宇航服保护，<br>
+      人的身体会像刚才的气球一样<br>
+      <span class="highlight-red">膨胀</span>！ 😨
+    </div>
+  </div>
+</div>
+
+<!-- Page 5: Spacesuit layers -->
+<div class="page" data-page="5" style="background:linear-gradient(180deg,#1a1a2e,#2a2a4e);">
+  <img class="page-illustration" src="images/ch5-suit-layers.png" alt="" onerror="this.style.display='none'">
+  <div class="content-bottom">
+    <div class="science-panel">
+      🔬 <span class="highlight">宇航服的5层保护</span><br><br>
+      宇航服就像一个<span class="highlight-blue">穿在身上的太空船</span>！<br>
+      像洋葱一样，一层又一层：<br><br>
+      1️⃣ <span class="highlight">内衣层</span> — 舒适透气<br>
+      2️⃣ <span class="highlight-blue">冷却层</span> — 小水管散热<br>
+      3️⃣ <span class="highlight">加压层</span> — 保持气压<br>
+      4️⃣ <span class="highlight-blue">防护层</span> — 挡陨石碎片<br>
+      5️⃣ <span class="highlight">隔热层</span> — 挡住极端温度
+    </div>
+  </div>
+</div>
+
+<!-- Page 6: Quiz - spacesuit -->
+<div class="page" data-page="6" style="background:linear-gradient(180deg,#1a1a0a,#2d2d1a);">
+  <div class="content-center">
+    <div class="quiz-box">
+      <div class="quiz-question">🧠 宇航服有几层？<br>为什么需要这么多层？</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkSuit(this,'a')">A. 2层，保暖和防水就够了</div>
+        <div class="quiz-option" onclick="checkSuit(this,'b')">B. 5层，每层负责不同的保护</div>
+        <div class="quiz-option" onclick="checkSuit(this,'c')">C. 10层，越多越安全</div>
+      </div>
+      <div class="quiz-feedback" id="suit-feedback"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 7: Duct tape saves the day -->
+<div class="page" data-page="7" style="background:linear-gradient(180deg,#1a1a0a,#3a3a1a);">
+  <img class="page-illustration" src="images/ch5-duct-tape.png" alt="" onerror="this.style.display='none'">
+  <div class="content-bottom">
+    <div class="text-bubble mark">
+      "宇航服破了怎么办？"
+    </div>
+    <div class="text-bubble narrator" style="margin-top:0.3rem;">
+      马克用了人类最伟大的发明——<br><br>
+      <span style="font-size:1.5em;">🩹 <span class="highlight">胶带</span>！</span><br><br>
+      没错，就是普通的强力胶带！<br>
+      NASA 真的在太空任务中<br>
+      带了<span class="highlight-blue">大量的胶带</span>。<br>
+      它是宇航员最好的朋友！ 💪
+    </div>
+  </div>
+</div>
+
+<!-- Page 8: Fun fact -->
+<div class="page" data-page="8" style="background:linear-gradient(180deg,#0a1a0a,#1a3a1a);">
+  <div class="content-center">
+    <div class="science-panel">
+      💡 <span class="highlight">你知道吗？</span><br><br>
+      阿波罗 13 号任务中，<br>
+      宇航员们用<span class="highlight-blue">胶带、纸板和塑料袋</span><br>
+      修好了空气过滤器，救了自己！🎉<br><br>
+      阿波罗 17 号的宇航员<br>
+      还用胶带修好了月球车的挡泥板！🚗<br><br>
+      <span class="highlight">胶带真的是太空英雄！</span><br>
+      以后你用胶带的时候，<br>
+      可以说："我在用宇航员的工具！" 🤠
+    </div>
+  </div>
+</div>
+
+<!-- Page 9: Chapter summary + next -->
+<div class="page" data-page="9" style="background:linear-gradient(180deg,#0a0a2e,#1a1a3e);">
+  <div class="content-center">
+    <div class="science-panel" style="text-align:left;">
+      <div style="text-align:center;font-size:1.3em;margin-bottom:1rem;">📚 你学到了什么</div>
+      <div>✅ 空气在推我们！地球表面 = <span class="highlight">1 个大气压</span></div><br>
+      <div>✅ 火星气压只有地球的 <span class="highlight-red">0.6%</span>，接近真空</div><br>
+      <div>✅ 宇航服有 <span class="highlight-blue">5 层</span>保护，像穿在身上的太空船</div><br>
+      <div>✅ <span class="highlight">胶带</span>是宇航员的秘密武器！</div>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <a class="ch-link" href="ch6.html">🚀 下一章：回家的科学 →</a>
+    </div>
+    <div style="margin-top:1rem;opacity:0.5;font-size:0.9rem;">
+      <a href="index.html" style="color:var(--text-primary);text-decoration:none;">📖 回到目录</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const pages=document.querySelectorAll('.page');let currentPage=0;
+const REWARD_KEY='mars_science_rewards';
+let rewards=parseInt(localStorage.getItem(REWARD_KEY)||'0');
+function updateRewardDisplay(){document.getElementById('reward-count').textContent=rewards}
+function addReward(n){rewards+=n;localStorage.setItem(REWARD_KEY,rewards);updateRewardDisplay();const c=document.querySelector('.reward-counter');c.classList.add('pulse');setTimeout(()=>c.classList.remove('pulse'),500)}
+updateRewardDisplay();
+function showPage(n){if(n<0||n>=pages.length)return;pages[currentPage].classList.remove('active');pages[n].classList.add('active');currentPage=n;updateDots()}
+function nextPage(){showPage(currentPage+1)}
+function prevPage(){showPage(currentPage-1)}
+const dotC=document.getElementById('page-counter');
+pages.forEach((_,i)=>{const d=document.createElement('div');d.className='page-dot'+(i===0?' active':'');dotC.appendChild(d)});
+function updateDots(){dotC.querySelectorAll('.page-dot').forEach((d,i)=>d.classList.toggle('active',i===currentPage))}
+let touchStartX=0;
+document.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{const diff=touchStartX-e.changedTouches[0].clientX;if(Math.abs(diff)>50){diff>0?nextPage():prevPage()}});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')nextPage();if(e.key==='ArrowLeft')prevPage()});
+
+// Balloon pressure slider
+const slider=document.getElementById('pressure-slider');
+const balloon=document.getElementById('balloon');
+const pLabel=document.getElementById('pressure-label');
+const bFeedback=document.getElementById('balloon-feedback');
+let sliderRewarded=false;
+slider.addEventListener('input',()=>{
+  const v=parseInt(slider.value);
+  let scale,label;
+  if(v<10){
+    scale=2.5;label='太空真空：0 大气压 — 气球爆炸了！💥';
+    balloon.textContent='💥';balloon.style.transform=`scale(${scale})`;
+  }else if(v<25){
+    scale=1.8;label='火星表面：0.006 大气压 — 气球胀得很大！';
+    balloon.textContent='🎈';balloon.style.transform=`scale(${scale})`;
+  }else if(v<60){
+    scale=1.0;label='地球表面：1 个大气压 — 正常大小';
+    balloon.textContent='🎈';balloon.style.transform=`scale(${scale})`;
+  }else if(v<85){
+    scale=0.6;label='深海 100米：10 大气压 — 被压小了！';
+    balloon.textContent='🎈';balloon.style.transform=`scale(${scale})`;
+  }else{
+    scale=0.3;label='深海 1000米：100 大气压 — 快被压扁了！';
+    balloon.textContent='🎈';balloon.style.transform=`scale(${scale})`;
+  }
+  pLabel.textContent=label;
+  if(!sliderRewarded&&(v<10||v>80)){
+    sliderRewarded=true;
+    bFeedback.textContent='🎉 你发现了！气压越低气球越大，气压越高气球越小！';
+    addReward(1);
+  }
+});
+
+// Spacesuit quiz
+function checkSuit(el,ans){
+  el.parentElement.querySelectorAll('.quiz-option').forEach(o=>o.classList.add('disabled'));
+  const fb=document.getElementById('suit-feedback');
+  if(ans==='b'){el.classList.add('correct');fb.textContent='✅ 对！5层，每层都有特殊任务：舒适、散热、加压、防护、隔热！';addReward(1)}
+  else if(ans==='a'){el.classList.add('wrong');fb.textContent='❌ 太少了！太空环境很极端，2层远远不够保护宇航员。'}
+  else{el.classList.add('wrong');fb.textContent='❌ 不需要10层哦。5层就够了，多了反而太重，动不了！'}
+}
+</script>
+</body>
+</html>

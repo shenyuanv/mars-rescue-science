@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>火星科学家 · 第二章：火星天气预报</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Ma+Shan+Zheng&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--text-primary:#f5f0e8;--accent-warm:#ff6b35;--accent-blue:#4ecdc4;--accent-yellow:#ffe66d;--accent-green:#a8e06c;--accent-red:#ff6b6b;--science-bg:rgba(30,60,114,0.95);--quiz-bg:rgba(20,80,60,0.95)}
+  html,body{width:100%;height:100%;overflow:hidden;font-family:'ZCOOL KuaiLe','Ma Shan Zheng',sans-serif;background:#0a0a1a;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .page{position:absolute;top:0;left:0;width:100%;height:100%;display:none;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}.page.active{display:flex}
+  .page-illustration{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:1}
+  .content-bottom{position:absolute;bottom:8%;width:100%;display:flex;flex-direction:column;align-items:center;z-index:10}
+  .content-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;display:flex;flex-direction:column;align-items:center;z-index:10}
+  .text-bubble{max-width:85%;padding:1.2rem 1.5rem;border-radius:20px;font-size:clamp(1.1rem,3vw,1.5rem);line-height:1.8;text-align:center;margin:0.5rem}
+  .text-bubble.narrator{background:rgba(0,0,0,0.75);color:var(--text-primary);border:2px solid rgba(255,255,255,0.1)}
+  .text-bubble.mark{background:rgba(255,107,53,0.85);color:white;border:2px solid rgba(255,255,255,0.2)}
+  .science-panel{max-width:90%;padding:1.5rem;border-radius:20px;background:var(--science-bg);color:var(--text-primary);border:2px solid rgba(78,205,196,0.3);font-size:clamp(1rem,2.8vw,1.3rem);line-height:1.8}
+  .quiz-box{max-width:90%;padding:1.5rem;border-radius:20px;background:var(--quiz-bg);color:var(--text-primary)}
+  .quiz-question{font-size:clamp(1.1rem,3vw,1.4rem);margin-bottom:1rem;text-align:center;line-height:1.6}
+  .quiz-options{display:flex;flex-direction:column;gap:0.8rem}
+  .quiz-option{padding:0.8rem 1.2rem;border-radius:16px;cursor:pointer;font-family:inherit;font-size:clamp(1rem,2.5vw,1.3rem);border:3px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:var(--text-primary);text-align:center;transition:all 0.3s}
+  .quiz-option:active{transform:scale(0.97)}.quiz-option.correct{background:rgba(46,204,113,0.3);border-color:#2ecc71}.quiz-option.wrong{background:rgba(231,76,60,0.3);border-color:#e74c3c}.quiz-option.disabled{pointer-events:none;opacity:0.5}
+  .quiz-feedback{margin-top:0.8rem;text-align:center;font-size:clamp(0.9rem,2.5vw,1.2rem)}
+  .highlight{color:var(--accent-yellow);font-weight:bold}.highlight-blue{color:var(--accent-blue)}.highlight-red{color:var(--accent-red)}
+  .term{border-bottom:2px dashed var(--accent-blue)}
+  .reward-counter{position:fixed;top:1.5%;right:1.5%;z-index:200;background:rgba(0,0,0,0.6);padding:0.4rem 0.8rem;border-radius:20px;font-size:clamp(0.9rem,2.5vw,1.2rem);color:var(--accent-yellow);border:2px solid rgba(255,230,109,0.3);transition:transform 0.3s}.reward-counter.pulse{transform:scale(1.3)}
+  .nav-area{position:fixed;top:0;width:15%;height:100%;z-index:50;display:flex;align-items:center;cursor:pointer}.nav-area.left{left:0;justify-content:flex-start}.nav-area.right{right:0;justify-content:flex-end}
+  .nav-hint{font-size:2rem;color:rgba(255,255,255,0.3);padding:1rem;transition:color 0.3s}.nav-area:hover .nav-hint{color:rgba(255,255,255,0.7)}
+  .page-counter{position:fixed;bottom:1.5%;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:8px}.page-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.3);transition:all 0.3s}.page-dot.active{background:var(--accent-yellow);transform:scale(1.3)}
+  .ch-link{display:inline-block;margin-top:0.5rem;padding:0.8rem 2rem;background:var(--accent-warm);color:#fff;border-radius:30px;text-decoration:none;font-size:1.1em}
+  .temp-slider{width:80%;max-width:300px;margin:1rem auto;-webkit-appearance:none;height:20px;border-radius:10px;background:linear-gradient(to right,#4ecdc4,#ffe66d,#ff6b6b);outline:none}
+  .temp-slider::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:white;border:3px solid #333;cursor:pointer}
+  .temp-display{font-size:clamp(1.5rem,4vw,2.5rem);text-align:center;margin:0.5rem}
+  .temp-desc{text-align:center;font-size:clamp(1rem,2.5vw,1.2rem);min-height:3rem}
+  @media(orientation:portrait){.text-bubble{max-width:92%}.science-panel,.quiz-box{width:92%}}
+</style>
+</head>
+<body>
+<div class="reward-counter">🔧 × <span id="reward-count">0</span></div>
+<div class="nav-area left" onclick="prevPage()"><div class="nav-hint">‹</div></div>
+<div class="nav-area right" onclick="nextPage()"><div class="nav-hint">›</div></div>
+<div class="page-counter" id="page-counter"></div>
+
+<!-- Page 0: Cover -->
+<div class="page active" data-page="0" style="background:linear-gradient(180deg,#0a1a3a,#1a3050,#4a2020);">
+  <div class="content-center">
+    <div style="font-size:clamp(2.5rem,7vw,4rem);color:var(--accent-yellow);text-shadow:2px 2px 15px rgba(0,0,0,0.7);">🌡️ 火星天气预报</div>
+    <div style="font-size:clamp(1.2rem,3.5vw,1.8rem);color:var(--text-primary);margin-top:1rem;opacity:0.8;">第二章 · 火星科学家</div>
+  </div>
+</div>
+
+<!-- Page 1: Freezing morning -->
+<div class="page" data-page="1" style="background:linear-gradient(180deg,#1a2040,#3a2030);">
+  <img class="page-illustration" src="images/ch2-freezing-morning.png" alt="" onerror="this.style.display='none'">
+  <div class="content-bottom">
+    <div class="text-bubble narrator">
+      火星的早晨，马克推开基地的门。<br><br>
+      外面的世界<span class="highlight-blue">冰冷刺骨</span>。<br>
+      地上覆盖着一层薄薄的<span class="highlight">霜</span>。<br><br>
+      温度计显示：<span class="highlight-red">零下60度</span>！
+    </div>
+  </div>
+</div>
+
+<!-- Page 2: Science - temperature -->
+<div class="page" data-page="2" style="background:linear-gradient(180deg,#0a1628,#1a2a4a);">
+  <img class="page-illustration" src="images/ch2-thermometer.png" alt="" onerror="this.style.display='none'">
+  <div class="content-bottom">
+    <div class="science-panel">
+      🔬 <span class="highlight">科学时间：温度怎么量？</span><br><br>
+      <span class="term">摄氏度</span>（°C）：<br>
+      水结冰 = <span class="highlight-blue">0°C</span><br>
+      水烧开 = <span class="highlight-red">100°C</span><br><br>
+      地球平均 = <span class="highlight-blue">15°C</span>（舒服！）<br>
+      火星平均 = <span class="highlight-red">-60°C</span>（冻死了！）
+    </div>
+  </div>
+</div>
+
+<!-- Page 3: Interactive slider -->
+<div class="page" data-page="3" style="background:linear-gradient(180deg,#0a2a3a,#1a3a4a);">
+  <div class="content-center">
+    <div class="quiz-box" style="width:90%;">
+      <div class="quiz-question">🌡️ 拖动温度计，看看不同温度是什么感觉！</div>
+      <input type="range" class="temp-slider" min="-80" max="50" value="20" oninput="updateTemp(this.value)">
+      <div class="temp-display" id="temp-display">20°C</div>
+      <div class="temp-desc" id="temp-desc">☀️ 舒服的夏天！穿短袖就好</div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 4: Why so cold -->
+<div class="page" data-page="4" style="background:linear-gradient(180deg,#0a1a2e,#1a2a3e);">
+  <div class="content-center">
+    <div class="science-panel">
+      🔬 <span class="highlight">为什么火星这么冷？</span><br><br>
+      1️⃣ 火星离太阳<span class="highlight-red">更远</span><br>
+      地球→太阳：1.5亿公里<br>
+      火星→太阳：2.3亿公里<br><br>
+      2️⃣ 火星的空气<span class="highlight-red">太薄了</span><br>
+      就像冬天穿一件纸片衣服——<br>
+      热量全跑掉了！<br><br>
+      地球的空气像<span class="highlight-blue">厚棉被</span>，<br>
+      火星的空气像<span class="highlight-red">薄纸巾</span>。
+    </div>
+  </div>
+</div>
+
+<!-- Page 5: Quiz -->
+<div class="page" data-page="5" style="background:linear-gradient(180deg,#1a1a0a,#2d2d1a);">
+  <div class="content-center">
+    <div class="quiz-box">
+      <div class="quiz-question">🧠 火星比地球冷，主要是因为？</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkQ1(this,'a')">A. 火星上没有火山</div>
+        <div class="quiz-option" onclick="checkQ1(this,'b')">B. 火星离太阳更远，空气更薄</div>
+        <div class="quiz-option" onclick="checkQ1(this,'c')">C. 火星是红色的</div>
+      </div>
+      <div class="quiz-feedback" id="q1-feedback"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 6: Insulation -->
+<div class="page" data-page="6" style="background:linear-gradient(180deg,#1a1500,#2d2500);">
+  <img class="page-illustration" src="images/ch2-insulation.png" alt="" onerror="this.style.display='none'">
+  <div class="content-bottom">
+    <div class="text-bubble narrator">
+      马克必须让基地<span class="highlight">保暖</span>。<br><br>
+      他用火星土盖住基地外墙，<br>
+      就像给房子穿了件<span class="highlight-blue">土棉袄</span>。<br><br>
+      在里面，他还烧<span class="term">联氨</span>取暖——<br>
+      就是火箭燃料！♨️
+    </div>
+  </div>
+</div>
+
+<!-- Page 7: Quiz - insulation -->
+<div class="page" data-page="7" style="background:linear-gradient(180deg,#1a0a2e,#2d1b3e);">
+  <div class="content-center">
+    <div class="quiz-box">
+      <div class="quiz-question">🧠 冬天穿羽绒服为什么暖和？</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkQ2(this,'a')">A. 羽绒服会发热</div>
+        <div class="quiz-option" onclick="checkQ2(this,'b')">B. 蓬松的羽绒困住空气，阻止热量跑走</div>
+        <div class="quiz-option" onclick="checkQ2(this,'c')">C. 羽绒服是红色的</div>
+      </div>
+      <div class="quiz-feedback" id="q2-feedback"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 8: Summary -->
+<div class="page" data-page="8" style="background:linear-gradient(180deg,#0a0a2e,#1a1a3e);">
+  <div class="content-center">
+    <div class="science-panel" style="text-align:left;">
+      <div style="text-align:center;font-size:1.3em;margin-bottom:1rem;">📚 你学到了什么</div>
+      <div>✅ 温度用<span class="highlight-blue">摄氏度(°C)</span>来量</div><br>
+      <div>✅ 火星平均<span class="highlight-red">-60°C</span>，因为离太阳远、空气薄</div><br>
+      <div>✅ <span class="highlight">保温</span>= 困住空气，阻止热量逃跑</div><br>
+      <div>✅ 地球的大气层是我们的"<span class="highlight-blue">厚棉被</span>"</div>
+    </div>
+    <div style="margin-top:1.5rem;"><a class="ch-link" href="ch3.html">💨 下一章：救命的氧气 →</a></div>
+    <div style="margin-top:1rem;opacity:0.5;font-size:0.9rem;"><a href="index.html" style="color:var(--text-primary);text-decoration:none;">📖 回到目录</a></div>
+  </div>
+</div>
+
+<script>
+const pages=document.querySelectorAll('.page');let currentPage=0;
+const REWARD_KEY='mars_science_rewards';let rewards=parseInt(localStorage.getItem(REWARD_KEY)||'0');
+function updateRewardDisplay(){document.getElementById('reward-count').textContent=rewards}
+function addReward(n){rewards+=n;localStorage.setItem(REWARD_KEY,rewards);updateRewardDisplay();const c=document.querySelector('.reward-counter');c.classList.add('pulse');setTimeout(()=>c.classList.remove('pulse'),500)}
+updateRewardDisplay();
+function showPage(n){if(n<0||n>=pages.length)return;pages[currentPage].classList.remove('active');pages[n].classList.add('active');currentPage=n;updateDots()}
+function nextPage(){showPage(currentPage+1)}function prevPage(){showPage(currentPage-1)}
+const dotC=document.getElementById('page-counter');pages.forEach((_,i)=>{const d=document.createElement('div');d.className='page-dot'+(i===0?' active':'');dotC.appendChild(d)});
+function updateDots(){dotC.querySelectorAll('.page-dot').forEach((d,i)=>d.classList.toggle('active',i===currentPage))}
+let touchStartX=0;document.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX});document.addEventListener('touchend',e=>{const diff=touchStartX-e.changedTouches[0].clientX;if(Math.abs(diff)>50){diff>0?nextPage():prevPage()}});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')nextPage();if(e.key==='ArrowLeft')prevPage()});
+
+function updateTemp(val){
+  const d=document.getElementById('temp-display');const desc=document.getElementById('temp-desc');
+  d.textContent=val+'°C';
+  if(val>=35)desc.textContent='🥵 太热了！中暑警告！';
+  else if(val>=25)desc.textContent='☀️ 舒服的夏天！穿短袖';
+  else if(val>=15)desc.textContent='🌤️ 春天的感觉，穿外套';
+  else if(val>=0)desc.textContent='🧊 结冰了！水变成冰';
+  else if(val>=-20)desc.textContent='🥶 很冷！北极熊的家';
+  else if(val>=-60)desc.textContent='❄️ 火星的温度！人会冻成冰棍';
+  else desc.textContent='☠️ 比火星还冷！什么都冻住了';
+  d.style.color=val>20?'#ff6b6b':val>0?'#ffe66d':'#4ecdc4';
+}
+
+function checkQ1(el,ans){el.parentElement.querySelectorAll('.quiz-option').forEach(o=>o.classList.add('disabled'));const fb=document.getElementById('q1-feedback');if(ans==='b'){el.classList.add('correct');fb.textContent='✅ 对！距离远+空气薄=热量留不住！';addReward(1)}else{el.classList.add('wrong');fb.textContent='❌ 不对哦。想想：离火炉远的地方是不是更冷？'}}
+function checkQ2(el,ans){el.parentElement.querySelectorAll('.quiz-option').forEach(o=>o.classList.add('disabled'));const fb=document.getElementById('q2-feedback');if(ans==='b'){el.classList.add('correct');fb.textContent='✅ 对！羽绒服不发热，是困住空气保温！和地球大气层一样的原理';addReward(1)}else{el.classList.add('wrong');fb.textContent='❌ 羽绒服自己不会发热哦——是蓬松的羽绒困住空气，空气不流动就保温了'}}
+</script>
+</body>
+</html>
